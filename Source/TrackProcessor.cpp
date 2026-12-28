@@ -64,13 +64,9 @@ juce::AudioProcessorValueTreeState::ParameterLayout AutoMixStageTrackProcessor::
 
 void AutoMixStageTrackProcessor::updateTrackProperties(const TrackProperties& properties)
 {
-    if (properties.name.has_value() && properties.name->isNotEmpty())
+    if (properties.name.isNotEmpty())
     {
-        const juce::String newName = *properties.name;
-        {
-            const juce::ScopedLock sl(nameLock);
-            currentTrackName = newName;
-        }
+        const juce::String newName = properties.name;
 
         if (!hasAutoDetectedInstrument)
         {

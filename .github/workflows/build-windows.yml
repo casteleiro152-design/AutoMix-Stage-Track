@@ -1,0 +1,49 @@
+name: Build AutoMix Stage Suite (Track + Master VST3)
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-2022
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure CMake
+        run: cmake -B build -G "Visual Studio 17 2022" -A x64 -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build Track & Master VST3
+        run: cmake --build build --config Release --target AutoMixStageTrack_VST3 AutoMixStageMaster_VST3 --parallel
+
+      - name: Verify and Package Both VST3 Plugins
+        shell: pwsh
+        run: |
+          $trackVst  = "build/AutoMixStageTrack_artefacts/Release/VST3/AutoMix Stage Track.vst3"
+          $masterVst = "build/AutoMixStageMaster_artefacts/Release/VST3/AutoMix Stage Master.vst3"
+
+          if (-not (Test-Path $trackVst)) {
+            Write-Error "Track VST3 not found at $trackVst"
+            exit 1
+          }
+          if (-not (Test-Path $masterVst)) {
+            Write-Error "Master VST3 not found at $masterVst"
+            exit 1
+          }
+
+          New-Item -ItemType Directory -Force -Path release_package | Out-Null
+          Copy-Item -Recurse -Force $trackVst "release_package/"
+          Copy-Item -Recurse -Force $masterVst "release_package/"
+          if (Test-Path "Presets") { Copy-Item -Recurse -Force "Presets" "release_package/" }
+          if (Test-Path "LEEME.md") { Copy-Item -Force "LEEME.md" "release_package/" }
+          Get-ChildItem -Recurse release_package
+
+      - name: Upload Suite Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AutoMix-Stage-Suite-VST3-Windows-x64
+          path: release_package/
+          if-no-files-found: error

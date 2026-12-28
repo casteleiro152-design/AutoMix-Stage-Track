@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PARAMETERS>
+  <PARAM id="style" value="0"/>
+  <PARAM id="instrument" value="5"/>
+  <PARAM id="pan" value="0.0"/>
+  <PARAM id="fader" value="1.5"/>
+  <PARAM id="reverb" value="5.0"/>
+  <PARAM id="eqLow" value="3.5"/>
+  <PARAM id="eqMid" value="-2.0"/>
+  <PARAM id="eqHigh" value="2.0"/>
+  <PARAM id="mute" value="0"/>
+</PARAMETERS>
